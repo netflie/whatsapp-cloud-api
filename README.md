@@ -9,7 +9,7 @@ The first **1,000 conversations** each month are free from WhatsApp Cloud API. A
 ## Getting Started
 Please create and configure your Facebook WhatsApp application following the ["Get Stared"](https://developers.facebook.com/docs/whatsapp/cloud-api/get-started) section of the official guide.
 
-Minimum requirements – To run the SDK, your system will require **PHP >= 7.4** with a recent version of **CURL >=7.19.4** compiled with OpenSSL and zlib.
+Minimum requirements – To run the SDK, your system will require **PHP >= 8.1** with a recent version of **CURL >=7.19.4** compiled with OpenSSL and zlib.
 
 ## Installation
 ```composer require netflie/whatsapp-cloud-api ```
@@ -29,10 +29,14 @@ use Netflie\WhatsAppCloudApi\WhatsAppCloudApi;
 $whatsapp_cloud_api = new WhatsAppCloudApi([
     'from_phone_number_id' => 'your-configured-from-phone-number-id',
     'access_token' => 'your-facebook-whatsapp-application-token',
+    'graph_version' => 'v27.0',
 ]);
 
 $whatsapp_cloud_api->sendTextMessage('34676104574', 'Hey there! I\'m using WhatsApp Cloud API. Visit https://www.netflie.es');
 ```
+
+> **Set `graph_version` explicitly** to a [Graph API version that Meta currently supports](https://developers.facebook.com/docs/graph-api/changelog/versions).
+> If you leave it out, the SDK uses `WhatsAppCloudApi::DEFAULT_GRAPH_VERSION` (`v21.0`). Meta supports that version until January 21, 2027. After that date, Meta answers those requests with the oldest version it still supports, which changes over time.
 
 ### Send a message using BSUID recipient
 ```php
@@ -397,6 +401,16 @@ $whatsapp_cloud_api
     );
 ```
 
+The reply target is kept for every following message sent with the same instance. Call `clearReplyTo()` to stop replying:
+
+```php
+<?php
+
+$whatsapp_cloud_api
+    ->clearReplyTo()
+    ->sendTextMessage('34676104574', 'This message is not a reply');
+```
+
 ### React to a Message
 
 You can react to a message from your conversations if you know the messageid
@@ -454,6 +468,8 @@ try {
     print_r($e->response()); // You can still check the Response returned from Meta servers
 }
 ```
+
+Network errors (connection failures, timeouts) are not a `ResponseException`: they come from Guzzle as `\GuzzleHttp\Exception\GuzzleException`. Catch that interface rather than a specific class: with Guzzle 8, a response timeout throws `NetworkTimeoutException`, which is not a `ConnectException`.
 
 ## Webhooks
 

@@ -35,7 +35,7 @@ final class WhatsAppCloudApiTest extends TestCase
 {
     use ProphecyTrait;
 
-    private const TEST_GRAPH_VERSION = 'v18.0';
+    private const TEST_GRAPH_VERSION = WhatsAppCloudApi::DEFAULT_GRAPH_VERSION;
 
     private $whatsapp_app_cloud_api;
     private $client_handler;
@@ -136,6 +136,53 @@ final class WhatsAppCloudApiTest extends TestCase
         $this->assertEquals(200, $response->httpStatusCode());
         $this->assertEquals(json_decode($this->successfulMessageNodeResponse(), true), $response->decodedBody());
         $this->assertEquals($this->successfulMessageNodeResponse(), $response->body());
+        $this->assertEquals(false, $response->isError());
+    }
+
+    public function test_clear_reply_to_stops_replying_to_previous_message()
+    {
+        $to = $this->faker->phoneNumber;
+        $url = $this->buildMessageRequestUri();
+        $text_message = $this->faker->text;
+        $reply_to = $this->faker->uuid;
+
+        $body_without_context = [
+            'messaging_product' => 'whatsapp',
+            'recipient_type' => 'individual',
+            'to' => $to,
+            'type' => 'text',
+            'text' => [
+                'preview_url' => false,
+                'body' => $text_message,
+            ],
+        ];
+        $body_with_context = $body_without_context + [
+            'context' => [
+                'message_id' => $reply_to,
+            ],
+        ];
+        $headers = [
+            'Authorization' => 'Bearer ' . $this->access_token,
+        ];
+
+        $this->client_handler
+            ->postJsonData($url, $body_with_context, $headers, Argument::type('int'))
+            ->shouldBeCalledOnce()
+            ->willReturn(new RawResponse($headers, $this->successfulMessageNodeResponse(), 200));
+        $this->client_handler
+            ->postJsonData($url, $body_without_context, $headers, Argument::type('int'))
+            ->shouldBeCalledOnce()
+            ->willReturn(new RawResponse($headers, $this->successfulMessageNodeResponse(), 200));
+
+        $this->whatsapp_app_cloud_api
+            ->replyTo($reply_to)
+            ->sendTextMessage($to, $text_message);
+
+        $response = $this->whatsapp_app_cloud_api
+            ->clearReplyTo()
+            ->sendTextMessage($to, $text_message);
+
+        $this->assertEquals(200, $response->httpStatusCode());
         $this->assertEquals(false, $response->isError());
     }
 
