@@ -17,7 +17,7 @@ class WhatsAppCloudApi
     /**
      * @const string Default Graph API version.
      */
-    public const DEFAULT_GRAPH_VERSION = 'v18.0';
+    public const DEFAULT_GRAPH_VERSION = 'v21.0';
 
     /**
      * @var WhatsAppCloudApiApp The WhatsAppCloudApiApp entity.
@@ -630,11 +630,24 @@ class WhatsAppCloudApi
     }
 
     /**
+     * Sets the message that the next messages sent with this instance will reply to.
+     * The value is kept for every following send until clearReplyTo() is called.
+     *
      * @param string $message_id    The WhatsApp Message ID to reply to.
      */
     public function replyTo(string $message_id): self
     {
         $this->reply_to = $message_id;
+
+        return $this;
+    }
+
+    /**
+     * Stops replying: the next messages sent with this instance are not replies.
+     */
+    public function clearReplyTo(): self
+    {
+        $this->reply_to = null;
 
         return $this;
     }
