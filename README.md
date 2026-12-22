@@ -445,6 +445,8 @@ use Netflie\WhatsAppCloudApi\WebHook;
 // Instantiate the WhatsAppCloudApi super class.
 $webhook = new WebHook();
 
+header('Content-Type: text/plain');
+
 echo $webhook->verify($_GET, "<the-verify-token-defined-in-your-app-dashboard>");
 ```
 

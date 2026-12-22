@@ -12,7 +12,7 @@ class WebHook
      * Verify a webhook anytime you configure a new one in your App Dashboard.
      *
      * @param  array  $payload Query string parameters received in your endpoint URL.
-     * @return string          Challenge sent by Meta (Facebook)
+     * @return string          Challenge sent by Meta (Facebook), or an empty string if the verification fails.
      */
     public function verify(array $payload, string $verify_token): string
     {
