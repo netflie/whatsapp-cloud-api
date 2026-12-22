@@ -24,17 +24,43 @@ final class VerificationRequestTest extends TestCase
         $this->assertEquals(200, http_response_code());
     }
 
-    public function test_verification_request_fails()
+    /**
+     * @dataProvider invalidPayloads
+     */
+    public function test_verification_request_fails_without_returning_the_challenge(array $payload)
     {
         $verification_request = new VerificationRequest('super-secret');
 
-        $response = $verification_request->validate([
-            'hub_mode' => 'subscribe',
-            'hub_verify_token' => 'bad-super-secret',
-            'hub_challenge' => 'challenge_code',
-        ]);
+        $response = $verification_request->validate($payload);
 
-        $this->assertEquals('challenge_code', $response);
+        $this->assertSame('', $response);
         $this->assertEquals(403, http_response_code());
+    }
+
+    public static function invalidPayloads(): array
+    {
+        $challenge = '<script>alert(1)</script>';
+
+        return [
+            'wrong token' => [[
+                'hub_mode' => 'subscribe',
+                'hub_verify_token' => 'bad-super-secret',
+                'hub_challenge' => $challenge,
+            ]],
+            'missing token' => [[
+                'hub_mode' => 'subscribe',
+                'hub_challenge' => $challenge,
+            ]],
+            'non-string token' => [[
+                'hub_mode' => 'subscribe',
+                'hub_verify_token' => ['super-secret'],
+                'hub_challenge' => $challenge,
+            ]],
+            'wrong mode' => [[
+                'hub_mode' => 'unsubscribe',
+                'hub_verify_token' => 'super-secret',
+                'hub_challenge' => $challenge,
+            ]],
+        ];
     }
 }

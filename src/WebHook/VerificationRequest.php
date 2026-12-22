@@ -21,10 +21,11 @@ final class VerificationRequest
         $token = $payload['hub_verify_token'] ?? null;
         $challenge = $payload['hub_challenge'] ?? '';
 
-        if ('subscribe' !== $mode || $token !== $this->verify_token) {
+        if ('subscribe' !== $mode || !is_string($token) || !hash_equals($this->verify_token, $token)) {
             http_response_code(403);
 
-            return $challenge;
+            // The challenge is untrusted input: never send it back unless the token is valid.
+            return '';
         }
 
         http_response_code(200);
