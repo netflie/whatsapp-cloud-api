@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.2 - 2026-12-22
+
+**Full Changelog**: https://github.com/netflie/whatsapp-cloud-api/compare/2.2.1...2.2.2
+
 ## 2.2.0 - 2023-11-19
 
 ### What's Changed
