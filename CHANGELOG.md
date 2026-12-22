@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.1.1 - 2026-12-22
+
+### What's Changed
+
+* Return an empty response when webhook verification fails by @aalbarca in https://github.com/netflie/whatsapp-cloud-api/pull/254
+
+**Full Changelog**: https://github.com/netflie/whatsapp-cloud-api/compare/4.1.0...4.1.1
+
 ## 4.1.0 - 2026-12-17
 
 ### What's Changed
